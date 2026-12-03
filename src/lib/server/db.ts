@@ -26,6 +26,11 @@ export function openDatabase(path: string): Db {
 			user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
 			created_at INTEGER NOT NULL
 		);
+		CREATE TABLE IF NOT EXISTS password_resets (
+			id TEXT PRIMARY KEY,
+			user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+			created_at INTEGER NOT NULL
+		);
 		CREATE TABLE IF NOT EXISTS settings (
 			user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
 			currency TEXT NOT NULL,

@@ -1,5 +1,5 @@
-import { beforeEach, expect, test } from 'vitest';
-import { login, register } from './auth';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { createResetLink, createSession, login, register, resetLinkUser, resetPassword, sessionUser } from './auth';
 import { openDatabase, type Db } from './db';
 
 let db: Db;
@@ -88,5 +88,90 @@ test(
 		const result = login(db, 'nobody', 'password1');
 
 		expect(result).toEqual({ message: 'Wrong name or password.' });
+	}
+);
+
+const accountId = () => (db.prepare("SELECT id FROM users WHERE name = 'alice'").get() as { id: number }).id;
+
+test(
+	'the database lacks the token of a created reset link',
+	{ meta: { scenario: 'S310' } },
+	() => {
+		register(db, 'alice', 'password1');
+
+		const token = createResetLink(db, 'alice');
+
+		expect(token).toBeTruthy();
+		expect(JSON.stringify(db.prepare('SELECT * FROM password_resets').all())).not.toContain(token);
+	}
+);
+
+test(
+	'after a reset, logging in with the new password succeeds',
+	{ meta: { scenario: 'S312' } },
+	() => {
+		register(db, 'alice', 'password1');
+		const token = createResetLink(db, 'alice')!;
+
+		resetPassword(db, token, 'password2');
+
+		expect(login(db, 'alice', 'password2')).toEqual({ user: { id: accountId(), name: 'alice' } });
+	}
+);
+
+test(
+	'after a reset, a session the account held before matches no user',
+	{ meta: { scenario: 'S317' } },
+	() => {
+		register(db, 'alice', 'password1');
+		const session = createSession(db, accountId());
+		const token = createResetLink(db, 'alice')!;
+
+		resetPassword(db, token, 'password2');
+
+		expect(sessionUser(db, session)).toBeNull();
+	}
+);
+
+test(
+	'a reset link used once is refused as invalid or expired',
+	{ meta: { scenario: 'S314' } },
+	() => {
+		register(db, 'alice', 'password1');
+		const token = createResetLink(db, 'alice')!;
+		resetPassword(db, token, 'password2');
+
+		const result = resetLinkUser(db, token);
+
+		expect(result).toEqual({ message: 'This reset link is invalid or expired.' });
+	}
+);
+
+test(
+	'a reset link created more than one hour ago is refused as invalid or expired',
+	{ meta: { scenario: 'S315' } },
+	() => {
+		register(db, 'alice', 'password1');
+		vi.useFakeTimers({ now: Date.now() - 61 * 60 * 1000 });
+		const token = createResetLink(db, 'alice')!;
+		vi.useRealTimers();
+
+		const result = resetLinkUser(db, token);
+
+		expect(result).toEqual({ message: 'This reset link is invalid or expired.' });
+	}
+);
+
+test(
+	'a reset with a 7-character password is refused and the link stays usable',
+	{ meta: { scenario: 'S318' } },
+	() => {
+		register(db, 'alice', 'password1');
+		const token = createResetLink(db, 'alice')!;
+
+		const result = resetPassword(db, token, 'abc1234');
+
+		expect(result).toEqual({ message: 'Password must be at least 8 characters.' });
+		expect(resetLinkUser(db, token)).toEqual({ user: { id: accountId(), name: 'alice' } });
 	}
 );
