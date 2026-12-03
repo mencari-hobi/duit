@@ -422,6 +422,20 @@ Every feature of the product, grouped by the surface a user reaches it on.
   - Scenario S12: Logging in with a registered name and a wrong password shows "Wrong name or password."
   - Scenario S13: Logging in with an unregistered name shows "Wrong name or password."
 
+## Area A10: App › Reset password
+
+### Feature F32: Password reset
+- Rule R119: A reset link sets a new password and signs the visitor in
+  - Scenario S311: Opening a fresh reset link and submitting an 8-character password opens `/` showing "Welcome, <name>" (happy path)
+  - Scenario S312: After the reset, logging in with the new password opens `/`
+- Rule R120: A reset ends every older session of the account
+  - Scenario S317: After the reset, opening `/` with an older session cookie of the account redirects to `/login`
+- Rule R121: A reset link works once, within one hour
+  - Scenario S314: Opening a used reset link shows "This reset link is invalid or expired."
+  - Scenario S315: Opening a reset link created more than 1 hour ago shows "This reset link is invalid or expired."
+- Rule R122: The reset form refuses a short password and keeps the link usable
+  - Scenario S318: Submitting a 7-character password shows "Password must be at least 8 characters.", and opening the link again shows the form
+
 ## Area A4: App › Home
 
 ### Feature F4: Logout
@@ -483,3 +497,12 @@ Every feature of the product, grouped by the surface a user reaches it on.
 ### Feature F5: Health check
 - Rule R10: The health check answers once the database answers
   - Scenario S16: `GET /healthcheck` returns status 200 with the body "OK" (happy path)
+
+## Area A11: Server › Reset link command
+
+### Feature F31: Reset link
+- Rule R117: A command prints a reset link for an account name
+  - Scenario S308: Running the command with a registered name prints a `/reset/<token>` link (happy path)
+  - Scenario S309: Running the command with an unregistered name prints "No account named <name>." and exits with a non-zero code
+- Rule R118: The database stores a hash of the reset token
+  - Scenario S310: After the command runs, the database lacks the printed token

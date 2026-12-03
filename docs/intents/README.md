@@ -115,3 +115,7 @@ Every intent behind the work of the project, in the order the definitions record
 ## Intent I28: The Debt payment table shows each debt's payment type and cumulative due
 - Why: A row should tell a weekly debt from a monthly one and show how much has fallen due
 - Serves: R115, R116
+
+## Intent I29: A user who forgot the password gets back into the account
+- Why: Someone forgot her password and needs a way back in
+- Serves: A10, A11

@@ -6,6 +6,7 @@ Every layer of the product with its files, then under each feature code its chai
 - server: src/routes/**/+page.server.ts, src/routes/**/+server.ts, src/hooks.server.ts
 - auth: src/lib/server/auth.ts
 - db: src/lib/server/db.ts
+- command: scripts/**
 
 ## F1
 - S3: server, auth, db
@@ -96,3 +97,9 @@ Every layer of the product with its files, then under each feature code its chai
 
 ## F30
 - S278: screen, server, auth, db
+
+## F31
+- S308: command, auth, db
+
+## F32
+- S311: server, auth, db
